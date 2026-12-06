@@ -10,23 +10,51 @@
 //==================================================================================================
 #define WINDOW_WIDTH  800
 #define WINDOW_HEIGHT 600
+#define WINDOW_NAME "NOTPONG"
+
+#define UI_FIRST_AVAILABLE_RENDERER -1
+#define UI_RENDERER_FLAGS SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC
 
 //==================================================================================================
 //                                           UTILITY FUNCTIONS 
 //==================================================================================================
 
-void painc(const char* formatted_str, ...){
+void panic(const char* formatted_str, ...){
     va_list args;
     va_start(args, formatted_str);
     vfprintf(stderr, formatted_str, args);
     va_end(args);
+    SDL_Quit();
     exit(EXIT_FAILURE); 
 }
+//==================================================================================================
+//                                           USER INTERFACE 
+//==================================================================================================
+SDL_Window *window = NULL;
+SDL_Renderer *renderer = NULL;
 
-int main(int argc, char **argv){
+void initialize_interface(){
     if(SDL_Init(SDL_INIT_VIDEO) != 0){
-        return 1;
+        panic("Error when initializing SDL: %s", SDL_GetError());
     }
-    painc("Panic test: %d %s\n", 12, "abcd");
-    return 0;
+
+    window = SDL_CreateWindow(WINDOW_NAME,SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WINDOW_WIDTH,WINDOW_HEIGHT,SDL_WINDOW_SHOWN);
+    if(!window){
+        panic("Error when creating window: %s", SDL_GetError());
+    }
+
+    renderer = SDL_CreateRenderer(window,UI_FIRST_AVAILABLE_RENDERER,UI_RENDERER_FLAGS);
+    if(!renderer){
+        SDL_DestroyWindow(window);
+        panic("Error when creating renderer: %s", SDL_GetError());
+    }
+
+}
+
+//==================================================================================================
+//                                                MAIN 
+//==================================================================================================
+int main(int argc, char **argv){
+    initialize_interface();
+    return EXIT_SUCCESS;
 }
