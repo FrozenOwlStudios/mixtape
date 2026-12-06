@@ -20,7 +20,7 @@ void painc(const char* formatted_str, ...){
     va_start(args, formatted_str);
     vfprintf(stderr, formatted_str, args);
     va_end(args);
-    exit(1); 
+    exit(EXIT_FAILURE); 
 }
 
 int main(int argc, char **argv){
