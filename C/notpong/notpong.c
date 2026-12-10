@@ -29,8 +29,41 @@ void panic(const char* formatted_str, ...){
     exit(EXIT_FAILURE); 
 }
 //==================================================================================================
+//                                             CARTESIAN 
+//==================================================================================================
+typedef struct CartesianF_s{
+    float x;
+    float y;
+}CartesianF;
+
+CartesianF cartesianf_add(CartesianF a, CartesianF b){
+    CartesianF result = {.x=a.x+b.x, .y=a.y+b.y};
+    return result;
+}
+
+typedef struct CartesianI_s{
+    float x;
+    float y;
+}CartesianI;
+
+//==================================================================================================
 //                                             GAME MODEL 
 //==================================================================================================
+
+typedef struct Ball_s{
+    CartesianF pos;
+    CartesianF force;
+    float mass;
+}Ball;
+
+
+// MODEL GLOBALS
+Ball ball;
+
+void reset_model(){
+    ball.pos.x = (int)WINDOW_WIDTH/2;
+    ball.pos.y = (int)WINDOW_HEIGHT/2;
+}
 
 bool update_model(){
     return true;
@@ -84,12 +117,27 @@ bool handle_events(){
 }
 
 void update_display(){
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
+
+    // Draw a rectangle for the ball object
+    SDL_Rect ball_rect = {
+        (int)ball.pos.x,
+        (int)ball.pos.y,
+        10,
+        10
+    };
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_RenderFillRect(renderer, &ball_rect);
+
+    SDL_RenderPresent(renderer);
 }
 //==================================================================================================
 //                                                MAIN 
 //==================================================================================================
 int main(int argc, char **argv){
     initialize_interface();
+    reset_model();
     while(handle_events()){
         update_model();
         update_display();
