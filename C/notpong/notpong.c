@@ -61,8 +61,11 @@ typedef struct Ball_s{
 Ball ball;
 
 void reset_model(){
-    ball.pos.x = (int)WINDOW_WIDTH/2;
-    ball.pos.y = (int)WINDOW_HEIGHT/2;
+    ball.pos.x = WINDOW_WIDTH/2;
+    ball.pos.y = WINDOW_HEIGHT/2;
+    ball.mass = 100;
+    ball.force.x = 10;
+    ball.force.y = 10;
 }
 
 bool update_model(){
