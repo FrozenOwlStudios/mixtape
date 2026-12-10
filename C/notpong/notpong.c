@@ -2,6 +2,7 @@
 //                                             INCLUDES
 //==================================================================================================
 #include <stdlib.h>
+#include <stdbool.h>
 #include <stdarg.h> // Allows use of varadic (variable argument count) functions
 #include <SDL2/SDL.h>
 
@@ -28,10 +29,18 @@ void panic(const char* formatted_str, ...){
     exit(EXIT_FAILURE); 
 }
 //==================================================================================================
+//                                             GAME MODEL 
+//==================================================================================================
+
+bool update_model(){
+    return true;
+}
+//==================================================================================================
 //                                           USER INTERFACE 
 //==================================================================================================
 SDL_Window *window = NULL;
 SDL_Renderer *renderer = NULL;
+
 
 void initialize_interface(){
     if(SDL_Init(SDL_INIT_VIDEO) != 0){
@@ -51,10 +60,40 @@ void initialize_interface(){
 
 }
 
+void cleanup_interface() {
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
+
+bool handle_events(){
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        switch (event.type) {
+            case SDL_QUIT:
+                return false;
+            case SDL_KEYDOWN:
+                switch (event.key.keysym.sym){
+                    case SDLK_ESCAPE:
+                        return false;
+                }
+                break;
+        }
+    }
+    return true;
+}
+
+void update_display(){
+}
 //==================================================================================================
 //                                                MAIN 
 //==================================================================================================
 int main(int argc, char **argv){
     initialize_interface();
+    while(handle_events()){
+        update_model();
+        update_display();
+    }
+    cleanup_interface();
     return EXIT_SUCCESS;
 }
